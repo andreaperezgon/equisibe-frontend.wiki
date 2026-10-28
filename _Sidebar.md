@@ -1,13 +1,13 @@
-## Frontend · Equisibé
+# Equisibé · frontend
 
-- [Índice](Home)
-- [Descripción](01-Descripcion-y-tecnologias)
-- [Instalación](02-Instalacion-y-arranque)
+[Inicio](Home)
+
+- [Descripción y tecnologías](01-Descripcion-y-tecnologias)
+- [Instalación y arranque](02-Instalacion-y-arranque)
 - [Estructura y rutas](03-Estructura-y-rutas)
-- [Comunicación con backend](04-Comunicacion-con-backend)
+- [Comunicación con el backend](04-Comunicacion-con-backend)
 - [Manual de uso](05-Manual-de-uso)
-- [Pruebas](06-Pruebas)
-- [Problemas y pendientes](07-Problemas-y-pendientes)
-- [Jira](08-Jira)
-
-[Wiki del backend](https://github.com/andreaperezgon/equisibe-backend/wiki)
+- [Pruebas y cobertura](06-Pruebas)
+- [Operación y cierre](07-Problemas-y-pendientes)
+- [Organización en Jira](08-Jira)
+- [Diagramas Mermaid](09-Diagramas)

@@ -1,54 +1,43 @@
 # Instalación y arranque
 
-[Volver al índice](Home)
+## Requisitos y desarrollo
 
-## Requisitos
+Git, Node compatible con las dependencias (entorno utilizado: 24.16.0) y backend en localhost:8080 para las funciones conectadas. Entrar en la carpeta que contiene package.json. En la instalación actual:
 
-Git, Node.js y npm. Para utilizar los datos y las cuentas también debe estar arrancado el backend según su wiki.
-
-El archivo package-lock.json actual contiene dependencias que piden Node 22.22.2 o posterior de la rama 22, 24.15.0 o posterior de la rama 24, o versiones 26 en adelante.
-
-Comprobar versiones:
-
-~~~bash
-node --version
-npm --version
-~~~
-
-## Descargar y arrancar
-
-~~~bash
-git clone https://github.com/andreaperezgon/equisibe-frontend.git
-cd equisibe-frontend
+```bash
+cd "/c/Users/usuario/Documents/EQUISIBÉ/equisibe-frontend/equisibe-frontend"
 npm ci
 npm run dev
-~~~
+```
 
-El trabajo documentado está integrado en main. En una instalación existente, entra en la carpeta que contiene package.json; puede haber otra carpeta interior con el mismo nombre.
+Abrir http://localhost:5173. Mantener la terminal abierta; Ctrl+C detiene el proceso. Una copia nueva de Git puede tener una sola carpeta con ese nombre.
 
-npm ci instala lo fijado en package-lock.json. npm run dev inicia Vite.
+## Build y vista previa
 
-Abre la URL Local de la terminal. La dirección prevista es http://localhost:5173.
-
-## Conexión con el servidor
-
-La API está referenciada como http://localhost:8080/api. El backend permite el origen http://localhost:5173.
-
-Si Vite cambia de puerto porque 5173 está ocupado, hay que revisar o liberar el puerto. Otro puerto no funciona automáticamente con la configuración actual.
-
-Para pagos deben estar abiertos el backend y el listener de Stripe. Las claves de Stripe se configuran en el backend, nunca en el frontend.
-
-## Preparar la versión compilada
-
-~~~bash
+```bash
 npm run build
 npm run preview
-~~~
+```
 
-build genera la carpeta dist. preview sirve para revisar esa compilación localmente y puede usar otro puerto. Para probar operaciones con sesión desde ese origen hay que revisar CORS; no se da por hecho que funcione igual que 5173.
+El build genera dist. La vista previa comprueba ese resultado; no arranca la API ni publica la web. El build pasó después del cambio de persistencia de cesta.
 
-## Móvil e iPad
+## Configuración e imágenes
 
-localhost apunta al dispositivo que lo abre. Para utilizar la web desde otro dispositivo hay que configurar la dirección del ordenador o un dominio y revisar Vite, CORS y las direcciones de la API, imágenes y retorno de Stripe.
+Los servicios todavía contienen URL locales. No suponer que una variable VITE_API_URL cambie todas las llamadas: revisar servicios y productImageUrl al desplegar.
 
-El selector de imágenes puede abrir archivos o galería, pero HEIC no está admitido. Se utilizan JPG y PNG.
+| Origen | Tratamiento |
+|---|---|
+| src/assets | Vite procesa las importaciones y las incluye en el build |
+| public | Recursos copiados al build y accesibles por ruta |
+| Subida de administración | Archivo del backend servido desde /api/product-images/ |
+
+Las fotos del frontend viajan con dist. Docker mantiene MySQL en desarrollo; las fotos subidas necesitan persistencia propia en el servidor.
+
+## Pruebas
+
+```bash
+npm test -- --pool=threads --maxWorkers=1
+npm test -- --coverage --coverage.include="src/**/*.{js,vue}" --pool=threads --maxWorkers=1
+```
+
+[Resultados y E2E](06-Pruebas).

@@ -1,41 +1,29 @@
 # Descripción y tecnologías
 
-[Volver al índice](Home)
+Revisión del **28 de octubre de 2026** sobre el código local de las ramas de desarrollo. No se afirma que los cambios estén integrados en main o publicados en GitHub.
 
-El frontend es la parte visible de Equisibé. Muestra la información del taller, permite comprar y ofrece las pantallas de cliente y administrador.
+Equisibé combina la web de un taller de confección con tienda y panel de gestión. El diseño conserva Comfortaa, fondo azul suave, superficies claras y controles redondeados.
 
-El navegador se comunica con el backend para obtener datos y guardar cambios. No se conecta directamente a MySQL.
+| Tecnología | Versión declarada | Función |
+|---|---|---|
+| Vue | ^3.5.42 | Componentes y Composition API |
+| Vue Router | ^5.3.1 | Rutas y controles de acceso |
+| Pinia | ^4.0.3 | Estado de autenticación y cesta |
+| Vite | ^8.3.0 | Desarrollo y build |
+| Tailwind CSS | ^4.3.3 | Estilos junto con CSS propio |
+| Axios | ^1.20.0 | Peticiones HTTP |
+| Vitest / Vue Test Utils / jsdom | ^5.0.2 / ^2.5.1 / ^30.1.1 | Pruebas de lógica y componentes |
+| Playwright | ^1.64.1 | E2E en navegador |
 
-## Tecnologías
-
-| Tecnología | Para qué se usa |
-|---|---|
-| Vue 3 | Crear las pantallas y componentes |
-| Vue Router | Navegar entre páginas |
-| Pinia | Compartir datos de cuenta, cesta y favoritos |
-| Axios | Enviar peticiones al servidor |
-| Tailwind CSS 4 | Aplicar estilos y adaptar tamaños |
-| Vite 8 | Arrancar la web y preparar su versión compilada |
-| Vitest | Ejecutar pruebas |
-| Vue Test Utils | Montar componentes en pruebas |
-| jsdom | Simular funciones del navegador durante las pruebas |
-
-Las versiones se declaran en package.json. package-lock.json fija las versiones concretas instaladas.
+package-lock.json fija las versiones instaladas; npm ci reproduce ese árbol. El entorno utilizado tiene Node 24.16.0.
 
 ## Funciones
 
-Inicio, información del equipo, A medida, contacto, registro, login, catálogo, ficha, cesta, direcciones, favoritos, historial de pedidos y paneles administrativos.
+- Inicio con carrusel de fotos recortadas uniformemente, bordes redondeados y ampliación al pasar el cursor; Quiénes somos y A medida.
+- Contacto conectado al correo del taller; privacidad y devoluciones accesibles desde el footer.
+- Registro, sesión, Google, cierre de sesión y recuperación de contraseña.
+- Perfil, direcciones, favoritos, pedidos y solicitudes de devolución.
+- Catálogo, categoría, talla, stock, rebajas, cesta y validación de compra.
+- Administración de productos/imágenes, existencias, pedidos, devoluciones, popups y cierre/apertura de tienda.
 
-También incluye precios rebajados, campo de código promocional, anuncios de texto con código copiable y aviso fijo cuando Tienda está cerrada.
-
-## Tipos de cuenta
-
-CUSTOMER utiliza su área privada. ADMIN gestiona productos, pedidos, anuncios y apertura/cierre de Tienda.
-
-La web adapta la navegación al rol, pero el servidor también comprueba los permisos. Ocultar un botón no es suficiente para proteger una operación.
-
-## Alcance
-
-Los pagos están en pruebas. Los únicos códigos de esta entrega son EQUISIBE10 y EQUISIBE20.
-
-Hay estilos responsive, pero la revisión completa de móvil, tablet y accesibilidad sigue pendiente. Responsive significa que el diseño se adapta a distintos tamaños de pantalla.
+La cesta se conserva por cuenta en el mismo navegador. No sincroniza dispositivos. Precios y existencias se recalculan en el servidor.

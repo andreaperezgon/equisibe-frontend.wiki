@@ -1,77 +1,41 @@
 # Comunicación con el backend
 
-[Volver al índice](Home)
+La API utiliza http://localhost:8080/api. Axios envía la cookie de sesión con withCredentials. No se utiliza JWT en el navegador.
 
-Axios envía peticiones a http://localhost:8080/api. Las rutas completas y sus datos están en la [API del backend](https://github.com/andreaperezgon/equisibe-backend/wiki/04-API).
+GET /api/auth/csrf devuelve token y nombre de cabecera para modificar datos. Login renueva sesión y CSRF. Logout invalida JSESSIONID. GET /api/auth/me proporciona la cuenta y su rol; authStore comunica la identidad a cartStore.
 
-## Sesión
-
-La sesión se reconoce con una cookie llamada JSESSIONID. Las llamadas que la necesitan utilizan withCredentials: true.
-
-No se utiliza JWT en esta implementación.
-
-## CSRF
-
-Antes de modificar datos se consulta /auth/csrf. La respuesta incluye el nombre de la cabecera y el token que hay que enviar.
-
-El token CSRF ayuda a impedir que otra web envíe acciones no deseadas usando nuestra sesión.
-
-El frontend obtiene un token actualizado al realizar las operaciones correspondientes. Después de login no debe reutilizarse el token anterior.
-
-## Servicios principales
-
-| Servicio | Uso |
+| Servicios | Función |
 |---|---|
-| authService | Registro, sesión y cuenta actual |
-| productService | Catálogo y ficha |
-| favoriteService | Favoritos |
-| shippingAddressService | Direcciones |
-| checkoutService | Comprobar la compra |
-| orderService | Crear y consultar pedidos, abrir Stripe |
-| adminProductService | Administrar productos e imágenes |
-| adminOrderService | Administrar pedidos |
-| popupService | Anuncios activos y administración |
-| shopSettingsService | Apertura/cierre y cuenta atrás |
+| authService / passwordResetService | Acceso, sesión y recuperación |
+| productService / cartService | Catálogo y validación |
+| favoriteService / shippingAddressService | Datos privados |
+| checkoutService / orderService | Compra, pedidos y Stripe |
+| returnService / adminReturnService | Solicitudes y respuestas |
+| adminProductService / adminOrderService | Catálogo y gestión de pedidos |
+| popupService / shopSettingsService | Anuncios, descuentos y cierre |
 
-## Ejemplo de compra
+## Compra
 
-~~~json
+```json
 {
   "shippingAddressId": 1,
-  "items": [
-    { "productId": 1, "size": "S", "quantity": 1 }
-  ],
+  "items": [{ "productId": 1, "size": "S", "quantity": 1 }],
   "promoCode": "EQUISIBE10"
 }
-~~~
+```
 
-El código es opcional. Los identificadores deben existir y corresponder al usuario cuando sea necesario.
+El código es opcional. El servidor comprueba propiedad de dirección, productos activos, tallas, stock, precios, rebajas, descuento y envío. Comprobar compra no crea ni cobra un pedido. Cambiar dirección, líneas o código invalida la validación previa.
 
-El servidor devuelve los importes comprobados. El frontend muestra el código, el ahorro y el total.
+Un código debe estar habilitado y tener al menos un popup activo con ese mismo código. Un popup de otro código no lo habilita. Crear/editar un popup no exige que esté activo.
 
-Cambiar dirección, prendas o código invalida la comprobación previa. Una vez creado el pedido, no se cambia su importe modificando el campo del código.
+El pago crea el pedido y solicita una sesión de Stripe. Volver de Stripe no confirma el pago: lo confirma el webhook verificado por el servidor.
 
-## Pago
+## Google, correo e imágenes
 
-1. Crear el pedido con las líneas y el código.
-2. Pedir su sesión de pago.
-3. Redirigir a la URL HTTPS de checkout.stripe.com.
-4. Mostrar el pedido al volver.
+Google navega al endpoint OAuth del backend y vuelve con una sesión local. No se vincula automáticamente una cuenta local existente por coincidir el correo.
 
-La vuelta desde Stripe no confirma el pago. El servidor recibe un aviso de Stripe y actualiza el pedido después de verificarlo.
-
-## Imágenes
-
-Se utiliza FormData con el campo file. El navegador completa Content-Type para la subida.
-
-Se aceptan JPG/PNG, hasta 10 MB y 16 megapíxeles. La dirección recibida se guarda en el producto y se usa para mostrarlo.
-
-Las imágenes del directorio público y las subidas al backend tienen orígenes distintos. productImageUrl conserva las primeras y añade el origen del backend a /api/product-images/.
+Contacto y recuperación solicitan al backend el envío del correo; nunca reciben claves SMTP. La subida de fotos usa FormData con el campo file. Dejar que el navegador complete el Content-Type multipart. productImageUrl resuelve las fotos del backend y conserva los recursos estáticos.
 
 ## Errores
 
-La web muestra mensajes para sesión caducada, datos incorrectos, falta de stock o fallos de conexión.
-
-Cuando el backend devuelve 503 por cierre, Tienda y checkout deben permanecer bloqueados. El servidor también impide las operaciones nuevas: la protección no depende solo de ocultar los botones.
-
-Si se cambia de dominio o puerto hay que revisar los servicios, la utilidad de imágenes, CORS y las URL de retorno. Actualmente estas direcciones no están reunidas en una única configuración.
+401 indica sesión necesaria; 403 permisos o CSRF; 409 conflicto; 503 puede indicar cierre o servicio no disponible. Mostrar la respuesta de error y no dar éxito antes de recibir confirmación. El cierre bloquea compras nuevas también desde el servidor y conserva el acceso a Contacto.

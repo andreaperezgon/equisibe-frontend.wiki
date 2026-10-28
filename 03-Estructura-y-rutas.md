@@ -1,78 +1,31 @@
 # Estructura y rutas
 
-[Volver al índice](Home)
-
-## Carpetas
-
 | Carpeta | Responsabilidad |
 |---|---|
-| views | Pantallas completas |
-| components | Piezas reutilizables |
-| services | Peticiones con Axios |
-| stores | Estado compartido mediante Pinia |
-| composables | Lógica reutilizable de Vue |
-| router | Rutas y permisos de navegación |
-| utils | Funciones de ayuda |
+| src/views | Pantallas |
+| src/components | Componentes de cuenta, tienda, auth, administración, contacto y layout |
+| src/services | Peticiones HTTP por función |
+| src/stores | Sesión y cesta con Pinia |
+| src/composables | Lógica reutilizable, como useCheckout |
+| src/router | Rutas, scroll y controles previos |
+| src/utils y src/data | Utilidades y datos locales |
+| src/assets y public | Recursos visuales |
+| e2e | Playwright y helpers de datos ficticios |
 
-Un componente puede ser un botón, una tarjeta o un formulario. Un composable agrupa lógica que necesita las funciones reactivas de Vue.
+## Rutas
 
-useCheckout organiza la selección de dirección, comprobación de compra, código y apertura del pago.
-
-## Rutas públicas
-
-| Ruta | Pantalla |
+| Acceso | Rutas |
 |---|---|
-| / | Inicio |
-| /about | Quiénes somos |
-| /tailoring | A medida |
-| /contact | Contacto |
-| /register | Registro |
-| /login | Inicio de sesión |
-| /shop | Tienda |
-| /shop/:id | Ficha de producto |
-| /cart | Cesta |
+| Público | /, /about, /tailoring, /contact, /privacy, /returns |
+| Acceso/recuperación | /login, /register, /forgot-password, /reset-password |
+| Tienda y cesta | /shop, /shop/:id, /cart |
+| Con sesión | /account, /account/addresses, /checkout, /orders/:id |
+| ADMIN | /admin/products, /admin/orders, /admin/returns, /admin/popups |
 
-:id representa el identificador de una prenda.
+Privacidad, devoluciones y recuperación tienen importación diferida. El router consulta la sesión en rutas protegidas; sin sesión redirige al login y un cliente sin rol ADMIN vuelve a Mi cuenta. La API vuelve a comprobar los permisos.
 
-## Rutas con sesión
+## Persistencia de cesta
 
-| Ruta | Pantalla |
-|---|---|
-| /account | Mi cuenta |
-| /account/addresses | Direcciones |
-| /checkout | Revisión de compra |
-| /orders/:id | Detalle de pedido |
+cartStore usa equisibe-cart:v1:ID en localStorage. setOwner cambia propietario y líneas de forma conjunta; una suscripción síncrona guarda las modificaciones. Valida los datos leídos y descarta entradas corruptas o de versión desconocida. Si el almacenamiento está bloqueado, sigue funcionando en memoria.
 
-## Rutas de administrador
-
-| Ruta | Pantalla |
-|---|---|
-| /admin/products | Productos, stock, imágenes y rebajas |
-| /admin/orders | Gestión de pedidos |
-| /admin/popups | Anuncios y cierre de Tienda |
-
-Vue Router comprueba la sesión y el rol antes de entrar en rutas protegidas. El backend vuelve a comprobar los permisos.
-
-## Datos compartidos
-
-- authStore guarda la cuenta actual y si se ha comprobado la sesión.
-- cartStore mantiene las prendas de la cesta.
-- favoriteStore gestiona los favoritos de la cuenta.
-
-La cesta se mantiene en memoria con Pinia. sessionStorage conserva una copia temporal por pedido relacionada con el pago; no se presenta como una persistencia completa de toda la cesta entre visitas.
-
-## Elementos compartidos
-
-AppHeader y AppFooter se muestran en la aplicación. ProductCard presenta una prenda. ProductPrice muestra el precio habitual o rebajado.
-
-AdminImagePicker permite seleccionar y subir imágenes. productImageUrl resuelve la dirección de las imágenes subidas al backend.
-
-PromotionalPopup muestra los anuncios únicamente en Inicio y Tienda.
-
-ShopAccessGate consulta si Tienda está abierta antes de mostrar catálogo, fichas o checkout. Si está cerrada sustituye el contenido por el aviso fijo. También evita mostrar productos si no puede comprobar el estado.
-
-## Cuenta atrás y cierre
-
-El estado se consulta al navegar, al recuperar la pestaña y cada 15 segundos. La cuenta se actualiza cada segundo y toma como referencia la hora del servidor.
-
-El tiempo no baja de cero y no abre Tienda automáticamente. Los avisos promocionales normales no se muestran sobre la pantalla de cierre.
+Logout vacía la cesta visible, conservando la copia de esa cuenta. Al volver se restaura; otra cuenta no la ve. No almacena credenciales, y sus importes no son una fuente fiable para cobrar. [Diagramas](09-Diagramas).

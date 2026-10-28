@@ -1,38 +1,19 @@
-# Problemas habituales y pendientes
+# Operación y cierre
 
-[Volver al índice](Home)
-
-| Problema | Qué revisar |
+| Síntoma | Comprobación |
 |---|---|
-| npm no encuentra package.json | Carpeta correcta del frontend |
-| No abre la web | Terminal de Vite y dirección Local |
-| Vite usa otro puerto | Disponibilidad de 5173 y configuración CORS |
-| No carga datos | Backend, puerto 8080 y peticiones de la pestaña Red |
-| No autoriza una operación | Sesión, rol y token CSRF |
-| No se ve una imagen subida | Servidor, ruta y archivo guardado |
-| No admite la foto | JPG/PNG; HEIC no está soportado |
-| No aparecen pedidos | Cuenta con la que se realizó la compra |
-| Tienda bloqueada | Configuración de cierre en el panel |
-| Cuenta atrás en cero y sigue cerrada | Comportamiento previsto; abrir manualmente |
-| No abre desde el móvil | localhost no apunta al ordenador desde otro dispositivo |
+| No se comprueba sesión/tienda | Backend en 8080, CORS y mismo origen localhost |
+| Cesta vacía | Cuenta/navegador correctos y almacenamiento disponible |
+| Descuento no disponible | Código habilitado y popup activo del mismo código |
+| Cuenta atrás termina y sigue cerrada | Reapertura manual por ADMIN |
+| Foto no visible | Archivo conservado y URL/productImageUrl correctos |
+| ECONNREFUSED en E2E | Backend test,e2e iniciado en 8080 |
+| Timeout E2E | Revisar traza y estabilidad; ejecución con --timeout=120000 |
 
-## Trabajo pendiente
+## Entrega y despliegue
 
-- Revisión completa de responsive y accesibilidad.
-- Interfaz de acceso con Google y recuperación de contraseña.
-- Más pruebas de paneles, imágenes, anuncios y cierre.
-- Configuración del frontend para un dominio real.
-- Política de cambios/devoluciones y textos legales definitivos.
-- Cambiar el tipo de tallas de una prenda desde el formulario.
+La entrega funcional local queda cerrada con el alcance probado. Publicar requiere configurar dominio/hosting, HTTPS, API, callbacks de Google, cookies/CORS y persistencia/copias de imágenes y datos. El backend aún redirige Google a localhost:5173 y los servicios contienen URL locales.
 
-La creación de otros códigos y sus fechas se deja para más adelante. El panel de restricciones de usuarios se ha quitado del alcance.
+Stripe funciona en modo prueba. Los apartados de privacidad sobre proveedores y tratamiento deben corresponder al alojamiento finalmente contratado. Móvil/tablet se revisó manualmente según lo comunicado; no se presenta como auditoría automática completa de accesibilidad.
 
-La política comercial todavía no se considera aprobada ni publicada.
-
-## Git y publicación
-
-Un commit guarda una versión local; push la envía a GitHub. Fusionar incorpora el trabajo de una rama en otra. Desplegar publica la aplicación para su uso: no ocurre automáticamente por hacer push.
-
-Las ramas anteriores de esta entrega están incluidas en main. Antes de nuevos cambios hay que revisar el estado del repositorio, preparar una rama de trabajo cuando corresponda y repetir las pruebas afectadas.
-
-La wiki utiliza un repositorio separado .wiki.git. Los cambios del README pertenecen al repositorio del frontend y necesitan su propio commit.
+docs conserva documentación junto al código y se prepara una copia para la wiki. Sin commit/push no cambia la wiki pública. dist, coverage y los informes de pruebas son resultados generados.
